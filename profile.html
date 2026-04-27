@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DayScore – My Profile</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="profile.css"/>
+</head>
+<body class="profile-page">
+
+<div id="authLoader" class="auth-loader">
+  <div class="loader-spinner"></div>
+  <p>Loading Profile…</p>
+</div>
+
+<div id="profileApp" style="display:none">
+
+  <!-- HEADER -->
+  <header class="profile-header">
+    <a href="app.html" class="back-btn">← Back to Dashboard</a>
+    <div class="logo">
+      <div class="logo-icon">☀️</div>
+      <span class="logo-day">Day</span><span class="logo-score">Score</span>
+    </div>
+    <button class="btn-ghost" onclick="handleLogout()">Sign Out</button>
+  </header>
+
+  <!-- PROFILE HERO -->
+  <div class="profile-hero">
+    <div class="profile-hero-bg"></div>
+    <div class="profile-hero-content">
+      <div class="avatar-section">
+        <div class="avatar-ring" id="avatarRing">
+          <img id="avatarImg" class="avatar-img" src="" alt="" style="display:none"/>
+          <div class="avatar-big" id="avatarBig"></div>
+          <button class="avatar-edit-btn" onclick="document.getElementById('avatarUpload').click()" title="Upload photo">📷</button>
+        </div>
+        <input type="file" id="avatarUpload" accept="image/*" style="display:none" onchange="uploadAvatar(this)"/>
+        <button class="avatar-color-btn" onclick="document.getElementById('avatarColorPicker').click()" title="Change color">🎨 Color</button>
+        <input type="color" id="avatarColorPicker" style="display:none" onchange="changeAvatarColor(this.value)"/>
+      </div>
+      <div class="profile-hero-info">
+        <div class="profile-hero-name" id="heroName">—</div>
+        <div class="profile-hero-email" id="heroEmail">—</div>
+        <div class="profile-hero-badges" id="heroBadges"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-body">
+
+    <!-- LEFT COLUMN -->
+    <div class="profile-left">
+
+      <!-- Stats Summary -->
+      <div class="pcard">
+        <div class="pcard-title">📊 All-Time Stats</div>
+        <div class="stats-grid" id="allTimeStats"></div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="pcard">
+        <div class="pcard-title">🏆 Achievements</div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </div>
+
+      <!-- Productivity Level -->
+      <div class="pcard">
+        <div class="pcard-title">⚡ Productivity Level</div>
+        <div class="level-section" id="levelSection"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="profile-right">
+
+      <!-- Wellness Link (female users only) -->
+      <div class="pcard" id="wellnessProfileLink" style="display:none;border-color:#f9a8d4;background:linear-gradient(135deg,#fdf2f8,#faf5ff)">
+        <div class="pcard-title" style="color:#be185d">🌸 Women's Wellness</div>
+        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:14px;line-height:1.6">Track your cycle, get phase-based productivity tips, log moods & symptoms, and unlock wellness score bonuses.</p>
+        <a href="wellness.html" style="display:block;text-align:center;background:linear-gradient(135deg,#f472b6,#c084fc);color:#fff;border-radius:10px;padding:11px;font-weight:700;font-size:.9rem;text-decoration:none;box-shadow:0 4px 14px rgba(244,114,182,.3)">🌸 Open Wellness Hub</a>
+      </div>
+
+      <!-- Edit Profile -->
+      <div class="pcard">
+        <div class="pcard-title">✏️ Edit Profile</div>
+        <div class="profile-msg" id="profileMsg" style="display:none"></div>
+        <div class="pform-group">
+          <label>Full Name</label>
+          <input type="text" id="editName" placeholder="Your full name" maxlength="50"/>
+        </div>
+        <div class="pform-group">
+          <label>Email</label>
+          <input type="email" id="editEmail" placeholder="your@email.com" readonly/>
+          <span class="field-note">Email cannot be changed</span>
+        </div>
+        <div class="pform-group">
+          <label>Bio / Tagline</label>
+          <input type="text" id="editBio" placeholder="e.g. Focused on growth 🚀" maxlength="80"/>
+        </div>
+        <div class="pform-group">
+          <label>Occupation</label>
+          <input type="text" id="editOccupation" placeholder="e.g. Software Engineer" maxlength="60"/>
+        </div>
+        <div class="pform-group">
+          <label>Gender</label>
+          <div class="gender-select" id="profileGenderSelect">
+            <button type="button" class="gender-btn" data-val="female" onclick="selectProfileGender(this)">👩 Female</button>
+            <button type="button" class="gender-btn" data-val="male"   onclick="selectProfileGender(this)">👨 Male</button>
+            <button type="button" class="gender-btn" data-val="other"  onclick="selectProfileGender(this)">🧑 Other</button>
+          </div>
+        </div>
+        <div class="pform-group">
+          <label>Daily Score Goal</label>
+          <div class="goal-slider-wrap">
+            <input type="range" id="scoreGoal" min="40" max="100" step="5" value="75" oninput="updateGoalLabel()"/>
+            <span class="goal-label" id="goalLabel">75</span>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveProfile()">💾 Save Changes</button>
+      </div>
+
+      <!-- Change Password -->
+      <div class="pcard">
+        <div class="pcard-title">🔒 Change Password</div>
+        <div class="profile-msg" id="pwMsg" style="display:none"></div>
+        <div class="pform-group">
+          <label>Current Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="currentPw" placeholder="Current password"/>
+            <button type="button" class="pw-toggle" onclick="togglePwField('currentPw',this)">👁</button>
+          </div>
+        </div>
+        <div class="pform-group">
+          <label>New Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="newPw" placeholder="Min 6 characters" minlength="6"/>
+            <button type="button" class="pw-toggle" onclick="togglePwField('newPw',this)">👁</button>
+          </div>
+        </div>
+        <div class="pform-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirmPw" placeholder="Repeat new password"/>
+        </div>
+        <button class="btn-save" onclick="changePassword()">🔒 Update Password</button>
+      </div>
+
+      <!-- Preferences -->
+      <div class="pcard">
+        <div class="pcard-title">⚙️ Preferences</div>
+        <div class="pref-list">
+          <div class="pref-item">
+            <div class="pref-info">
+              <div class="pref-label">Daily Reminder</div>
+              <div class="pref-desc">Get reminded to log your daily activities</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-reminder" onchange="savePref('reminder',this.checked)"/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="pref-item">
+            <div class="pref-info">
+              <div class="pref-label">Motivational Quotes</div>
+              <div class="pref-desc">Show daily motivational quotes on dashboard</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-quotes" onchange="savePref('quotes',this.checked)" checked/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="pref-item">
+            <div class="pref-info">
+              <div class="pref-label">Confetti Celebrations</div>
+              <div class="pref-desc">Celebrate high scores with confetti</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-confetti" onchange="savePref('confetti',this.checked)" checked/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="pref-item">
+            <div class="pref-info">
+              <div class="pref-label">Sound Effects</div>
+              <div class="pref-desc">Play sounds on task completion</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="pref-sounds" onchange="savePref('sounds',this.checked)"/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="pcard danger-card">
+        <div class="pcard-title">⚠️ Danger Zone</div>
+        <div class="danger-actions">
+          <div class="danger-item">
+            <div>
+              <div class="danger-label">Clear Today's Data</div>
+              <div class="danger-desc">Reset all metrics and tasks for today</div>
+            </div>
+            <button class="btn-danger-outline" onclick="clearTodayData()">Clear Today</button>
+          </div>
+          <div class="danger-item">
+            <div>
+              <div class="danger-label">Delete All History</div>
+              <div class="danger-desc">Permanently remove all score history</div>
+            </div>
+            <button class="btn-danger-outline" onclick="clearHistory()">Clear History</button>
+          </div>
+          <div class="danger-item">
+            <div>
+              <div class="danger-label">Delete Account</div>
+              <div class="danger-desc">Permanently delete your account and all data</div>
+            </div>
+            <button class="btn-danger" onclick="deleteAccount()">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon" id="modalIcon">⚠️</div>
+    <div class="modal-title" id="modalTitle">Are you sure?</div>
+    <div class="modal-desc" id="modalDesc">This action cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-modal-confirm" id="modalConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="firebase-config.js"></script>
+<script type="module" src="profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DayScore – Women's Wellness Hub</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="wellness.css"/>
+</head>
+<body class="wellness-page">
+
+<div id="authLoader" class="auth-loader">
+  <div class="loader-spinner"></div>
+  <p>Loading Wellness Hub…</p>
+</div>
+
+<div id="wellnessApp" style="display:none">
+
+  <!-- HEADER -->
+  <header class="profile-header">
+    <a href="app.html" class="back-btn">← Dashboard</a>
+    <div class="logo">
+      <div class="logo-icon">☀️</div>
+      <span class="logo-day">Day</span><span class="logo-score">Score</span>
+    </div>
+    <button class="btn-ghost" onclick="handleLogout()">Sign Out</button>
+  </header>
+
+  <!-- HERO BANNER -->
+  <div class="wellness-hero">
+    <div class="wellness-hero-bg"></div>
+    <div class="wellness-hero-inner">
+      <div class="wellness-hero-left">
+        <div class="wellness-hero-tag">🌸 Women's Wellness Hub</div>
+        <h1 class="wellness-hero-title" id="wellnessGreeting">Your Personal Wellness Companion</h1>
+        <p class="wellness-hero-desc">Science-backed cycle tracking, phase-based productivity insights, and daily wellness guidance — all in one place.</p>
+      </div>
+      <div class="wellness-hero-right" id="phaseBadgeHero"></div>
+    </div>
+  </div>
+
+  <!-- WELLNESS NAV TABS -->
+  <div class="wellness-tabs">
+    <button class="wtab active" data-wtab="overview"   onclick="switchWTab('overview',this)">🌸 Overview</button>
+    <button class="wtab"        data-wtab="cycle"      onclick="switchWTab('cycle',this)">🔄 Cycle Tracker</button>
+    <button class="wtab"        data-wtab="nutrition"  onclick="switchWTab('nutrition',this)">🥗 Nutrition</button>
+    <button class="wtab"        data-wtab="fitness"    onclick="switchWTab('fitness',this)">🏃 Fitness</button>
+    <button class="wtab"        data-wtab="mindset"    onclick="switchWTab('mindset',this)">🧠 Mindset</button>
+    <button class="wtab"        data-wtab="log"        onclick="switchWTab('log',this)">📓 Daily Log</button>
+  </div>
+
+  <!-- ══ OVERVIEW TAB ══ -->
+  <div class="wtab-content active" id="wtab-overview">
+    <div class="wellness-body">
+      <div class="wellness-left">
+
+        <!-- Cycle Ring -->
+        <div class="wcard">
+          <div class="wcard-title">🌙 Current Cycle Phase</div>
+          <div id="overviewCycleSetup">
+            <div class="setup-prompt">
+              <div class="setup-icon">🌸</div>
+              <p>Set up your cycle tracker to unlock personalized insights based on your hormonal phases.</p>
+              <button class="btn-wellness-save" onclick="switchWTab('cycle', document.querySelector('[data-wtab=cycle]'))">Set Up Cycle Tracker →</button>
+            </div>
+          </div>
+          <div id="overviewCycleRing" style="display:none">
+            <div class="cycle-ring-wrap">
+              <svg viewBox="0 0 220 220" class="cycle-svg" id="cycleSvg"></svg>
+              <div class="cycle-ring-center" id="cycleRingCenter"></div>
+            </div>
+            <div class="phase-legend" id="phaseLegend"></div>
+          </div>
+        </div>
+
+        <!-- Upcoming Phases -->
+        <div class="wcard">
+          <div class="wcard-title">📅 Upcoming Phases</div>
+          <div id="phaseCalendar"><div class="wellness-empty">Set up your cycle to see upcoming phases.</div></div>
+        </div>
+
+      </div>
+      <div class="wellness-right">
+
+        <!-- Today's Phase Deep Dive -->
+        <div class="wcard phase-today-card" id="phaseTodayCard">
+          <div class="wcard-title">✨ Today's Phase Insights</div>
+          <div id="phaseTodayContent"><div class="wellness-empty">Set up your cycle tracker to see today's insights.</div></div>
+        </div>
+
+        <!-- Hormonal Science -->
+        <div class="wcard">
+          <div class="wcard-title">🔬 What's Happening Hormonally</div>
+          <div id="hormoneInfo"><div class="wellness-empty">Set up your cycle to see hormonal insights.</div></div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="wcard">
+          <div class="wcard-title">📊 Wellness Overview</div>
+          <div class="wellness-quick-stats" id="wellnessQuickStats"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CYCLE TRACKER TAB ══ -->
+  <div class="wtab-content" id="wtab-cycle">
+    <div class="wellness-body">
+      <div class="wellness-left">
+        <div class="wcard">
+          <div class="wcard-title">⚙️ Cycle Settings</div>
+          <div class="cycle-setup" id="cycleSetup">
+            <div class="info-box info-blue">
+              <strong>ℹ️ About Cycle Tracking</strong><br/>
+              The average menstrual cycle is 21–35 days. Tracking helps you understand your body's natural rhythms and optimize your daily productivity accordingly.
+            </div>
+            <div class="wform-group">
+              <label>First Day of Last Period</label>
+              <input type="date" id="lastPeriodDate"/>
+              <span class="field-hint">This is Day 1 of your cycle</span>
+            </div>
+            <div class="wform-group">
+              <label>Average Cycle Length</label>
+              <div class="stepper-row">
+                <div class="stepper">
+                  <button onclick="stepCycle(-1)">−</button>
+                  <span id="cycleLen">28</span>
+                  <button onclick="stepCycle(1)">+</button>
+                </div>
+                <span class="stepper-unit">days (typical: 21–35)</span>
+              </div>
+            </div>
+            <div class="wform-group">
+              <label>Average Period Duration</label>
+              <div class="stepper-row">
+                <div class="stepper">
+                  <button onclick="stepPeriod(-1)">−</button>
+                  <span id="periodLen">5</span>
+                  <button onclick="stepPeriod(1)">+</button>
+                </div>
+                <span class="stepper-unit">days (typical: 3–7)</span>
+              </div>
+            </div>
+            <button class="btn-wellness-save" onclick="saveCycleData()">💾 Save & Start Tracking</button>
+          </div>
+          <div id="cycleEditBtn" style="display:none">
+            <button class="btn-wellness-outline" onclick="showCycleSetup()">✏️ Edit Cycle Settings</button>
+          </div>
+        </div>
+
+        <!-- Phase Details -->
+        <div class="wcard">
+          <div class="wcard-title">📖 Understanding Your Phases</div>
+          <div class="phase-explainer">
+            <div class="phase-exp-item" style="border-left:4px solid #ef4444">
+              <div class="phase-exp-header"><span>🌑</span><strong>Menstrual Phase (Days 1–5)</strong></div>
+              <p>Estrogen and progesterone are at their lowest. The uterine lining sheds. Energy is naturally lower — this is your body's renewal time. Rest is not laziness; it's biological wisdom.</p>
+            </div>
+            <div class="phase-exp-item" style="border-left:4px solid #f59e0b">
+              <div class="phase-exp-header"><span>🌒</span><strong>Follicular Phase (Days 6–13)</strong></div>
+              <p>FSH stimulates follicle growth. Estrogen rises steadily, boosting serotonin and dopamine. You'll notice improved mood, sharper focus, and rising physical energy. Ideal for starting new projects.</p>
+            </div>
+            <div class="phase-exp-item" style="border-left:4px solid #10b981">
+              <div class="phase-exp-header"><span>🌕</span><strong>Ovulation Phase (Days 14–16)</strong></div>
+              <p>LH surge triggers egg release. Estrogen peaks, testosterone rises briefly. You're at your most communicative, confident, and energetic. Cortisol tolerance is highest — perfect for high-stakes tasks.</p>
+            </div>
+            <div class="phase-exp-item" style="border-left:4px solid #8b5cf6">
+              <div class="phase-exp-header"><span>🌘</span><strong>Luteal Phase (Days 17–28)</strong></div>
+              <p>Progesterone rises, creating a calming but sometimes heavy feeling. The brain shifts to detail-oriented thinking. PMS symptoms (if any) appear in the late luteal phase as hormones drop.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wellness-right">
+        <div class="wcard">
+          <div class="wcard-title">📈 Cycle Phase Info</div>
+          <div id="cyclePhaseDetail"><div class="wellness-empty">Save your cycle settings to see phase details.</div></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">⭐ DayScore Wellness Bonus</div>
+          <div id="wellnessScoreInfo"><div class="wellness-empty">Set up your cycle to see your wellness bonus.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ NUTRITION TAB ══ -->
+  <div class="wtab-content" id="wtab-nutrition">
+    <div class="wellness-body">
+      <div class="wellness-left">
+        <div class="wcard">
+          <div class="wcard-title">🥗 Phase-Based Nutrition Guide</div>
+          <div id="nutritionGuide"></div>
+        </div>
+      </div>
+      <div class="wellness-right">
+        <div class="wcard">
+          <div class="wcard-title">💊 Key Nutrients This Phase</div>
+          <div id="nutrientInfo"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">🚫 Foods to Limit This Phase</div>
+          <div id="foodsToAvoid"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">💧 Hydration Guide</div>
+          <div id="hydrationGuide"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FITNESS TAB ══ -->
+  <div class="wtab-content" id="wtab-fitness">
+    <div class="wellness-body">
+      <div class="wellness-left">
+        <div class="wcard">
+          <div class="wcard-title">🏃 Phase-Based Exercise Guide</div>
+          <div id="fitnessGuide"></div>
+        </div>
+      </div>
+      <div class="wellness-right">
+        <div class="wcard">
+          <div class="wcard-title">💪 Recommended Workouts</div>
+          <div id="workoutRecs"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">⚡ Energy & Recovery Tips</div>
+          <div id="recoveryTips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MINDSET TAB ══ -->
+  <div class="wtab-content" id="wtab-mindset">
+    <div class="wellness-body">
+      <div class="wellness-left">
+        <div class="wcard">
+          <div class="wcard-title">🧠 Mental Wellness This Phase</div>
+          <div id="mindsetGuide"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">🧘 Recommended Practices</div>
+          <div id="mindsetPractices"></div>
+        </div>
+      </div>
+      <div class="wellness-right">
+        <div class="wcard">
+          <div class="wcard-title">💡 Productivity Strategy</div>
+          <div id="productivityStrategy"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">💬 Affirmations for This Phase</div>
+          <div id="affirmations"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DAILY LOG TAB ══ -->
+  <div class="wtab-content" id="wtab-log">
+    <div class="wellness-body">
+      <div class="wellness-left">
+        <div class="wcard">
+          <div class="wcard-title">😊 Mood Log</div>
+          <p class="cycle-intro">How are you feeling today? Select all that apply.</p>
+          <div class="mood-log-grid" id="moodLogGrid">
+            <div class="mood-log-item" data-mood="energetic"  onclick="logMood(this)"><span>⚡</span><div>Energetic</div></div>
+            <div class="mood-log-item" data-mood="happy"      onclick="logMood(this)"><span>😄</span><div>Happy</div></div>
+            <div class="mood-log-item" data-mood="calm"       onclick="logMood(this)"><span>😌</span><div>Calm</div></div>
+            <div class="mood-log-item" data-mood="focused"    onclick="logMood(this)"><span>🎯</span><div>Focused</div></div>
+            <div class="mood-log-item" data-mood="anxious"    onclick="logMood(this)"><span>😰</span><div>Anxious</div></div>
+            <div class="mood-log-item" data-mood="tired"      onclick="logMood(this)"><span>😴</span><div>Tired</div></div>
+            <div class="mood-log-item" data-mood="irritable"  onclick="logMood(this)"><span>😤</span><div>Irritable</div></div>
+            <div class="mood-log-item" data-mood="sensitive"  onclick="logMood(this)"><span>🥺</span><div>Sensitive</div></div>
+            <div class="mood-log-item" data-mood="motivated"  onclick="logMood(this)"><span>🚀</span><div>Motivated</div></div>
+            <div class="mood-log-item" data-mood="creative"   onclick="logMood(this)"><span>🎨</span><div>Creative</div></div>
+            <div class="mood-log-item" data-mood="overwhelmed" onclick="logMood(this)"><span>😵</span><div>Overwhelmed</div></div>
+            <div class="mood-log-item" data-mood="confident"  onclick="logMood(this)"><span>💪</span><div>Confident</div></div>
+          </div>
+          <div class="mood-log-note" id="moodLogNote"></div>
+        </div>
+
+        <div class="wcard">
+          <div class="wcard-title">📝 Physical Symptoms</div>
+          <p class="cycle-intro">Log any symptoms you're experiencing today.</p>
+          <div class="symptom-tags" id="symptomTags">
+            <span class="sym-tag" onclick="toggleSymptom(this)">🤕 Cramps</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🤯 Headache</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">😮‍💨 Bloating</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">😓 Fatigue</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🍫 Cravings</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">💤 Insomnia</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🌡️ Hot Flashes</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">💧 Spotting</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🦴 Back Pain</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🫀 Palpitations</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">🧠 Brain Fog</span>
+            <span class="sym-tag" onclick="toggleSymptom(this)">😢 Mood Swings</span>
+          </div>
+          <button class="btn-wellness-save" style="margin-top:16px" onclick="saveSymptoms()">💾 Save Today's Log</button>
+        </div>
+      </div>
+
+      <div class="wellness-right">
+        <div class="wcard">
+          <div class="wcard-title">✅ Self-Care Checklist</div>
+          <div id="selfCareList"><div class="wellness-empty">Set up your cycle to see personalized self-care tasks.</div></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">📊 Log History (Last 7 Days)</div>
+          <div id="logHistory"></div>
+        </div>
+        <div class="wcard">
+          <div class="wcard-title">⚠️ When to See a Doctor</div>
+          <div class="doctor-advice">
+            <p class="doctor-intro">Track patterns over time. Consult a healthcare provider if you experience:</p>
+            <ul class="doctor-list">
+              <li>Periods lasting more than 7 days or very heavy bleeding</li>
+              <li>Cycles shorter than 21 days or longer than 35 days consistently</li>
+              <li>Severe pain that disrupts daily activities (may indicate endometriosis)</li>
+              <li>Missed periods for 3+ months (not due to pregnancy)</li>
+              <li>Extreme mood changes that affect relationships or work</li>
+              <li>Unusual discharge, odor, or itching</li>
+            </ul>
+            <div class="info-box info-pink">🩺 This app provides wellness guidance only and is not a substitute for medical advice.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wellnessApp -->
+<script type="module" src="firebase-config.js"></script>
+<script type="module" src="wellness.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DayScore – AI Intelligence Engine</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="ai-engine.css"/>
+</head>
+<body class="ai-engine-page">
+
+<div id="authLoader" class="auth-loader">
+  <div class="loader-spinner"></div>
+  <p>Initializing AI Engine…</p>
+</div>
+
+<div id="aiEngineApp" style="display:none">
+
+  <!-- HEADER -->
+  <header class="profile-header">
+    <a href="app.html" class="back-btn">← Dashboard</a>
+    <div class="logo">
+      <div class="logo-icon">☀️</div>
+      <span class="logo-day">Day</span><span class="logo-score">Score</span>
+    </div>
+    <button class="btn-ghost" onclick="handleLogout()">Sign Out</button>
+  </header>
+
+  <!-- HERO -->
+  <div class="aie-hero">
+    <div class="aie-hero-inner">
+      <div class="aie-hero-left">
+        <div class="aie-hero-tag">🤖 AI Intelligence Engine</div>
+        <h1 class="aie-hero-title">Your Personal AI Analyst</h1>
+        <p class="aie-hero-desc">8 specialized AI modules analyze your daily data to deliver personalized insights, predictions, coaching, and optimization strategies.</p>
+        <div class="aie-hero-stats" id="aieHeroStats"></div>
+      </div>
+      <div class="aie-hero-right">
+        <div class="aie-brain-animation">
+          <div class="brain-ring r1"></div>
+          <div class="brain-ring r2"></div>
+          <div class="brain-ring r3"></div>
+          <div class="brain-core">🧠</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE GRID -->
+  <div class="aie-body">
+
+    <!-- Natural Language Input -->
+    <div class="aie-input-card">
+      <div class="aie-input-header">
+        <div class="aie-module-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">💬</div>
+        <div>
+          <div class="aie-module-name">Module 4 — Natural Language Input</div>
+          <div class="aie-module-desc">Tell me about your day in plain text — I'll extract all your data automatically</div>
+        </div>
+      </div>
+      <div class="aie-nl-input-wrap">
+        <textarea id="nlInput" placeholder="e.g. I slept 7 hours, studied for 4 hours, went for a run, feeling good today..." rows="3"></textarea>
+        <button class="aie-run-btn" onclick="runNLParser()">
+          <span class="aie-btn-icon">⚡</span> Extract Data
+        </button>
+      </div>
+      <div class="aie-result" id="result-nl" style="display:none"></div>
+    </div>
+
+    <!-- 8 AI Module Cards -->
+    <div class="aie-modules-grid">
+
+      <!-- Module 1: Daily Analyst -->
+      <div class="aie-module-card" id="card-analyst">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+          <div class="aie-module-num">01</div>
+          <div class="aie-module-icon-lg">📊</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Daily Score Analyst</div>
+            <div class="aie-module-sub">Why is your score high or low today?</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-analyst"></div>
+          <button class="aie-run-btn" onclick="runModule('analyst')">
+            <span class="aie-btn-icon">🔍</span> Analyze Today
+          </button>
+          <div class="aie-result" id="result-analyst" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 2: Mood Predictor -->
+      <div class="aie-module-card" id="card-predictor">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+          <div class="aie-module-num">02</div>
+          <div class="aie-module-icon-lg">🔮</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Mood & Behavior Predictor</div>
+            <div class="aie-module-sub">Predict tomorrow's mood based on patterns</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-predictor"></div>
+          <button class="aie-run-btn" onclick="runModule('predictor')">
+            <span class="aie-btn-icon">🔮</span> Predict Tomorrow
+          </button>
+          <div class="aie-result" id="result-predictor" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 3: Habit Coach -->
+      <div class="aie-module-card" id="card-coach">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+          <div class="aie-module-num">03</div>
+          <div class="aie-module-icon-lg">🏆</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Habit Coach AI</div>
+            <div class="aie-module-sub">Personalized coaching for your habits</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-coach"></div>
+          <button class="aie-run-btn" onclick="runModule('coach')">
+            <span class="aie-btn-icon">🏆</span> Get Coaching
+          </button>
+          <div class="aie-result" id="result-coach" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 5: Performance Optimizer -->
+      <div class="aie-module-card" id="card-optimizer">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">
+          <div class="aie-module-num">05</div>
+          <div class="aie-module-icon-lg">⚡</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Performance Optimizer</div>
+            <div class="aie-module-sub">Best time to work, sleep schedule & tips</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-optimizer"></div>
+          <button class="aie-run-btn" onclick="runModule('optimizer')">
+            <span class="aie-btn-icon">⚡</span> Optimize Me
+          </button>
+          <div class="aie-result" id="result-optimizer" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 6: Schedule Analyzer -->
+      <div class="aie-module-card" id="card-schedule">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#fa709a,#fee140)">
+          <div class="aie-module-num">06</div>
+          <div class="aie-module-icon-lg">📅</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Schedule Analyzer</div>
+            <div class="aie-module-sub">Identify stress patterns & improve your schedule</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-schedule"></div>
+          <button class="aie-run-btn" onclick="runModule('schedule')">
+            <span class="aie-btn-icon">📅</span> Analyze Schedule
+          </button>
+          <div class="aie-result" id="result-schedule" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 7: Risk Detector -->
+      <div class="aie-module-card" id="card-risk">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#f7971e,#ffd200)">
+          <div class="aie-module-num">07</div>
+          <div class="aie-module-icon-lg">⚠️</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Burnout & Risk Detector</div>
+            <div class="aie-module-sub">Detect fatigue, burnout & warning signs early</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-risk"></div>
+          <button class="aie-run-btn" onclick="runModule('risk')">
+            <span class="aie-btn-icon">⚠️</span> Check Risk Level
+          </button>
+          <div class="aie-result" id="result-risk" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Module 8: Daily Report -->
+      <div class="aie-module-card" id="card-report">
+        <div class="aie-module-header" style="background:linear-gradient(135deg,#a18cd1,#fbc2eb)">
+          <div class="aie-module-num">08</div>
+          <div class="aie-module-icon-lg">📝</div>
+          <div class="aie-module-title-wrap">
+            <div class="aie-module-title">Daily Report Generator</div>
+            <div class="aie-module-sub">A beautiful summary of your entire day</div>
+          </div>
+        </div>
+        <div class="aie-module-body">
+          <div class="aie-data-preview" id="preview-report"></div>
+          <button class="aie-run-btn" onclick="runModule('report')">
+            <span class="aie-btn-icon">📝</span> Generate Report
+          </button>
+          <div class="aie-result" id="result-report" style="display:none"></div>
+        </div>
+      </div>
+
+    </div><!-- /modules grid -->
+
+    <!-- Run All Button -->
+    <div class="aie-run-all-wrap">
+      <button class="aie-run-all-btn" onclick="runAllModules()">
+        🚀 Run All AI Modules
+      </button>
+      <p class="aie-run-all-note">Analyzes all 8 modules using your today's data</p>
+    </div>
+
+  </div><!-- /aie-body -->
+</div>
+
+<script type="module" src="firebase-config.js"></script>
+<script type="module" src="ai-engine.js"></script>
+</body>
+</html>

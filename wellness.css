@@ -1,0 +1,259 @@
+/* ── Wellness Page ─────────────────────────────────────────────────────── */
+.wellness-page { background: var(--bg); min-height: 100vh; }
+
+/* Hero */
+.wellness-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #be185d 0%, #9333ea 40%, #6366f1 80%, #3b82f6 100%);
+  color: #fff;
+}
+.wellness-hero-bg {
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='40' cy='40' r='30'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.wellness-hero-inner {
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
+  padding: 36px 32px;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.wellness-hero-tag {
+  font-size: .78rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; opacity: .8; margin-bottom: 10px;
+}
+.wellness-hero-title { font-size: 1.8rem; font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+.wellness-hero-desc  { font-size: .88rem; opacity: .85; line-height: 1.6; max-width: 420px; }
+
+.phase-hero-badge {
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  min-width: 220px;
+}
+.phb-phase  { font-size: 1rem; font-weight: 800; margin-bottom: 4px; }
+.phb-day    { font-size: .78rem; opacity: .85; margin-bottom: 4px; }
+.phb-hormone{ font-size: .72rem; opacity: .7; font-style: italic; }
+
+/* Wellness Tabs */
+.wellness-tabs {
+  display: flex; gap: 4px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 8px 32px 0;
+  overflow-x: auto;
+}
+.wtab {
+  padding: 10px 18px; border: none; background: none;
+  font-size: .84rem; font-weight: 600; color: var(--text-muted);
+  cursor: pointer; transition: all .2s; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  font-family: 'Inter', sans-serif;
+}
+.wtab:hover { color: #be185d; }
+.wtab.active { color: #be185d; border-bottom-color: #be185d; }
+.wtab-content { display: none; animation: fadeUp .3s ease; }
+.wtab-content.active { display: block; }
+
+/* Body Layout */
+.wellness-body {
+  max-width: 1100px; margin: 0 auto;
+  padding: 24px 32px 80px;
+  display: grid; grid-template-columns: 380px 1fr; gap: 24px;
+}
+
+/* Cards */
+.wcard {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 22px; margin-bottom: 20px;
+  box-shadow: var(--shadow); transition: box-shadow .2s;
+}
+.wcard:hover { box-shadow: var(--shadow-md); }
+.wcard-title {
+  font-size: .72rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text-muted); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 6px;
+}
+.wcard-title::before {
+  content: ''; width: 3px; height: 14px;
+  background: linear-gradient(#be185d, #9333ea); border-radius: 2px;
+}
+
+/* Info Boxes */
+.info-box {
+  padding: 12px 16px; border-radius: 10px; border: 1px solid;
+  font-size: .83rem; line-height: 1.6; margin-bottom: 12px;
+}
+.info-blue  { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+.info-pink  { background: #fdf2f8; border-color: #f9a8d4; color: #9d174d; }
+
+/* Setup Prompt */
+.setup-prompt { text-align: center; padding: 24px 16px; }
+.setup-icon { font-size: 2.5rem; margin-bottom: 12px; }
+.setup-prompt p { font-size: .88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+
+/* Cycle Ring */
+.cycle-ring-wrap { position: relative; width: 220px; height: 220px; margin: 0 auto 20px; }
+.cycle-svg { width: 100%; height: 100%; }
+.cycle-ring-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%); text-align: center;
+}
+.cycle-day-num   { font-size: 2rem; font-weight: 900; color: var(--text); line-height: 1; }
+.cycle-phase-name{ font-size: .8rem; font-weight: 700; color: var(--text-muted); margin-top: 3px; }
+.cycle-days-left { font-size: .7rem; color: var(--text-light); margin-top: 3px; }
+
+.phase-legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.legend-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: .72rem; color: var(--text-muted); font-weight: 500;
+  padding: 3px 8px; border-radius: 20px; border: 1px solid var(--border);
+  transition: all .2s;
+}
+.legend-item.active { background: var(--surface2); font-weight: 700; color: var(--text); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Phase Calendar */
+.phase-cal-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: var(--surface2);
+  border-radius: 10px; margin-bottom: 8px;
+  transition: all .2s;
+}
+.phase-cal-item.phase-cal-active { background: #fdf2f8; }
+.phase-cal-emoji { font-size: 1.3rem; }
+.phase-cal-name  { font-size: .85rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.phase-cal-date  { font-size: .72rem; color: var(--text-muted); margin-top: 2px; }
+.now-badge {
+  background: #be185d; color: #fff; font-size: .62rem;
+  font-weight: 800; padding: 2px 6px; border-radius: 10px;
+}
+
+/* Phase Today */
+.phase-today-card { transition: background .3s, border-color .3s; }
+.phase-today-big  { font-size: 3rem; text-align: center; margin-bottom: 8px; }
+.phase-today-name { font-size: 1.3rem; font-weight: 900; text-align: center; margin-bottom: 10px; }
+.phase-today-desc { font-size: .85rem; color: var(--text-muted); line-height: 1.7; text-align: center; margin-bottom: 16px; }
+.phase-today-stats { display: flex; gap: 8px; }
+.pts-stat { flex: 1; background: rgba(255,255,255,.7); border-radius: 10px; padding: 10px; text-align: center; border: 1px solid var(--border); }
+.pts-stat-val   { font-size: .88rem; font-weight: 800; color: var(--text); }
+.pts-stat-label { font-size: .65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+
+/* Hormone Info */
+.hormone-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hormone-tag {
+  font-size: .75rem; font-weight: 600; padding: 4px 12px;
+  border-radius: 20px; border: 1.5px solid; background: #fff;
+}
+.hormone-effect { font-size: .84rem; color: var(--text-muted); line-height: 1.7; }
+
+/* Quick Stats */
+.wellness-quick-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.wqs-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.wqs-icon { font-size: 1.3rem; margin-bottom: 4px; }
+.wqs-val  { font-size: 1.3rem; font-weight: 900; color: #be185d; }
+.wqs-label{ font-size: .65rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+/* Phase Explainer */
+.phase-explainer { display: flex; flex-direction: column; gap: 12px; }
+.phase-exp-item { padding: 14px 16px; background: var(--surface2); border-radius: 10px; }
+.phase-exp-header { display: flex; align-items: center; gap: 8px; font-size: .9rem; margin-bottom: 6px; }
+.phase-exp-header span { font-size: 1.1rem; }
+.phase-exp-item p { font-size: .82rem; color: var(--text-muted); line-height: 1.6; }
+
+/* Wellness Score */
+.wellness-boost-badge { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 12px; margin-bottom: 12px; }
+.boost-val   { font-size: 2rem; font-weight: 900; line-height: 1; }
+.boost-label { font-size: .85rem; font-weight: 700; color: var(--text); }
+.boost-reason{ font-size: .84rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 10px; }
+.boost-tip   { padding: 10px 14px; background: #f0f4ff; border: 1px solid #c7d2fe; border-radius: 8px; font-size: .78rem; color: var(--accent); font-weight: 500; }
+
+/* Nutrition */
+.nutrition-item { padding: 12px 14px; background: var(--surface2); border-radius: 10px; margin-bottom: 8px; border-left: 3px solid #be185d; }
+.nutrition-item-name   { font-size: .88rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.nutrition-item-detail { font-size: .78rem; color: var(--text-muted); line-height: 1.5; }
+.avoid-item { padding: 8px 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; font-size: .82rem; color: #991b1b; margin-bottom: 6px; }
+.hydration-text { font-size: .85rem; color: var(--text-muted); line-height: 1.7; padding: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; }
+.nutrient-item { padding: 12px 14px; background: var(--surface2); border-radius: 10px; margin-bottom: 8px; }
+.nutrient-name    { font-size: .88rem; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.nutrient-why     { font-size: .78rem; color: var(--text-muted); margin-bottom: 3px; }
+.nutrient-sources { font-size: .72rem; color: #be185d; font-weight: 600; }
+
+/* Fitness */
+.workout-item { padding: 12px 14px; background: var(--surface2); border-radius: 10px; margin-bottom: 8px; }
+.workout-type      { font-size: .88rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.workout-intensity { font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 4px; }
+.intensity-low     { background: #d1fae5; color: #065f46; }
+.intensity-low-moderate { background: #d1fae5; color: #065f46; }
+.intensity-moderate{ background: #fef3c7; color: #92400e; }
+.intensity-moderate-high { background: #fef3c7; color: #92400e; }
+.intensity-high    { background: #fee2e2; color: #991b1b; }
+.intensity-very-high { background: #fee2e2; color: #991b1b; }
+.intensity-none    { background: #f3f4f6; color: var(--text-muted); }
+.workout-benefit   { font-size: .78rem; color: var(--text-muted); line-height: 1.5; }
+.recovery-text     { font-size: .85rem; color: var(--text-muted); line-height: 1.7; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; }
+
+/* Mindset */
+.wellness-tip { padding: 10px 14px; background: linear-gradient(135deg,#fdf2f8,#faf5ff); border: 1px solid #f9a8d4; border-radius: 10px; font-size: .84rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+.affirmation-item { padding: 12px 16px; background: linear-gradient(135deg,#fdf2f8,#faf5ff); border: 1px solid #f9a8d4; border-radius: 10px; font-size: .88rem; font-style: italic; color: #9d174d; font-weight: 600; margin-bottom: 8px; text-align: center; }
+
+/* Self Care */
+.selfcare-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: all .2s; font-size: .85rem; color: var(--text-muted); border: 1px solid var(--border); margin-bottom: 8px; background: var(--surface2); }
+.selfcare-item:hover { border-color: #be185d; background: #fdf2f8; }
+.selfcare-item.done  { opacity: .6; text-decoration: line-through; background: #f0fdf4; border-color: #6ee7b7; }
+.selfcare-check { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; flex-shrink: 0; transition: all .2s; display: flex; align-items: center; justify-content: center; }
+.selfcare-check.checked { background: #10b981; border-color: #10b981; }
+.selfcare-check.checked::after { content: '✓'; color: #fff; font-size: 10px; font-weight: 800; }
+
+/* Mood Log */
+.mood-log-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 12px; }
+.mood-log-item { text-align: center; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all .2s; font-size: .72rem; color: var(--text-muted); font-weight: 600; }
+.mood-log-item span { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+.mood-log-item:hover { border-color: #be185d; background: #fdf2f8; }
+.mood-log-item.active { border-color: #be185d; background: linear-gradient(135deg,#fdf2f8,#faf5ff); color: #9d174d; }
+.mood-log-note { font-size: .78rem; color: #9d174d; font-weight: 600; padding: 6px 12px; background: #fdf2f8; border-radius: 8px; display: none; }
+
+/* Symptoms */
+.symptom-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.sym-tag { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: .8rem; cursor: pointer; transition: all .2s; color: var(--text-muted); font-weight: 500; }
+.sym-tag:hover { border-color: #be185d; color: #9d174d; background: #fdf2f8; }
+.sym-tag.active { background: linear-gradient(135deg,#fdf2f8,#fce7f3); border-color: #be185d; color: #9d174d; font-weight: 700; }
+
+/* Log History */
+.log-history-item { padding: 10px 0; border-bottom: 1px solid var(--border-light); }
+.log-history-item:last-child { border-bottom: none; }
+.log-history-date   { font-size: .78rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.log-history-detail { display: flex; flex-wrap: wrap; gap: 8px; font-size: .72rem; color: var(--text-muted); }
+
+/* Doctor Advice */
+.doctor-intro { font-size: .85rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6; }
+.doctor-list  { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.doctor-list li { font-size: .83rem; color: var(--text-muted); line-height: 1.5; }
+
+/* Form */
+.wform-group { margin-bottom: 16px; }
+.wform-group label { display: block; font-size: .78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: .04em; }
+.wform-group input[type="date"] { width: 100%; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--text); font-size: .9rem; outline: none; font-family: 'Inter',sans-serif; transition: border-color .2s; }
+.wform-group input[type="date"]:focus { border-color: #be185d; }
+.field-hint { font-size: .72rem; color: var(--text-light); margin-top: 4px; display: block; }
+
+.btn-wellness-save { width: 100%; background: linear-gradient(135deg,#be185d,#9333ea); color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: .92rem; font-weight: 700; cursor: pointer; transition: all .2s; box-shadow: 0 4px 14px rgba(190,24,93,.3); font-family: 'Inter',sans-serif; }
+.btn-wellness-save:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(190,24,93,.4); }
+.btn-wellness-outline { width: 100%; background: none; border: 1.5px solid #be185d; color: #be185d; border-radius: 10px; padding: 9px; font-size: .85rem; font-weight: 600; cursor: pointer; transition: all .2s; font-family: 'Inter',sans-serif; margin-top: 8px; }
+.btn-wellness-outline:hover { background: #fdf2f8; }
+
+.wellness-empty { font-size: .85rem; color: var(--text-muted); text-align: center; padding: 24px; }
+
+/* Responsive */
+@media(max-width:900px){
+  .wellness-body { grid-template-columns: 1fr; padding: 16px 16px 80px; }
+  .wellness-hero-inner { flex-direction: column; padding: 24px 16px; }
+  .wellness-tabs { padding: 8px 16px 0; }
+  .mood-log-grid { grid-template-columns: repeat(4,1fr); }
+  .wellness-quick-stats { grid-template-columns: repeat(2,1fr); }
+}
+@media(max-width:480px){
+  .mood-log-grid { grid-template-columns: repeat(3,1fr); }
+  .phase-today-stats { flex-direction: column; }
+  .wellness-hero-title { font-size: 1.3rem; }
+}

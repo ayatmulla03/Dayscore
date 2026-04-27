@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DayScore – AI Productivity Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+</head>
+<body>
+
+<div id="authLoader" class="auth-loader">
+  <div class="loader-spinner"></div>
+  <p>Loading DayScore…</p>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+        <div class="logo-icon">☀️</div>
+        <span class="logo-day">Day</span><span class="logo-score">Score</span>
+      </div>
+    <div class="header-right">
+      <span id="headerDate" class="header-date"></span>
+      <div class="user-menu">
+        <div class="user-avatar-wrap" id="userAvatarWrap" onclick="window.location.href='profile.html'" style="cursor:pointer" title="View Profile">
+          <img id="userAvatar" class="user-avatar" src="" alt="" onerror="this.style.display='none'"/>
+          <span id="userInitial" class="user-initial"></span>
+        </div>
+        <span id="userName" class="user-name"></span>
+        <button class="btn-ghost" onclick="handleLogout()">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="today"     onclick="showTab('today')">📋 Today</button>
+    <button class="tab"        data-tab="dashboard" onclick="showTab('dashboard')">📈 Dashboard</button>
+    <button class="tab"        data-tab="history"   onclick="showTab('history')">📅 Compare</button>
+    <button class="tab"        data-tab="habits"    onclick="showTab('habits')">🔁 Habits</button>
+    <button class="tab"        data-tab="community" onclick="showTab('community')">👥 Community</button>
+    <button class="tab" id="wellnessTab" style="display:none" onclick="window.location.href='wellness.html'">🌸 Wellness</button>
+    <button class="tab"                             onclick="window.location.href='ai-engine.html'">🤖 AI Engine</button>
+    <button class="tab"                             onclick="window.location.href='profile.html'">👤 Profile</button>
+  </nav>
+
+  <!-- ══ TAB: TODAY ══ -->
+  <div id="tab-today" class="tab-content active">
+
+    <!-- Daily Header Strip -->
+    <div class="today-header-strip">
+      <div class="today-date-block">
+        <div class="today-day" id="todayDayName"></div>
+        <div class="today-full-date" id="todayFullDate"></div>
+      </div>
+      <div class="today-quote-block" id="todayQuote"></div>
+      <div class="today-streak-block" id="todayStreak"></div>
+    </div>
+
+    <!-- Score Hero — redesigned -->
+    <section class="score-hero">
+      <!-- Left: Ring -->
+      <div class="score-ring-wrap">
+        <svg viewBox="0 0 140 140" class="ring-svg">
+          <circle class="ring-bg" cx="70" cy="70" r="58"/>
+          <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="58" stroke-dasharray="364" stroke-dashoffset="364"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-sub">/ 100</div>
+        </div>
+      </div>
+
+      <!-- Middle: Grade + Factors -->
+      <div class="score-meta">
+        <div class="score-grade" id="scoreGrade">Start your day ✨</div>
+        <div class="score-factors" id="scoreFactors">
+          <span class="factor-pill">Complete tasks to see your score</span>
+        </div>
+        <div class="score-actions">
+          <button class="btn-primary mt16" onclick="runAI()">✨ AI Report</button>
+          <button class="btn-secondary mt16" onclick="openInsightPanel()">🧠 AI Insights</button>
+        </div>
+      </div>
+
+      <!-- Right: Mini progress bars -->
+      <div class="score-mini-bars" id="scoreMiniBar">
+        <div class="smb-row"><span class="smb-label">Tasks</span><div class="smb-track"><div class="smb-fill" id="smb-tasks" style="width:0%;background:#6366f1"></div></div><span class="smb-val" id="smbv-tasks">0%</span></div>
+        <div class="smb-row"><span class="smb-label">Focus</span><div class="smb-track"><div class="smb-fill" id="smb-focus" style="width:0%;background:#8b5cf6"></div></div><span class="smb-val" id="smbv-focus">0%</span></div>
+        <div class="smb-row"><span class="smb-label">Health</span><div class="smb-track"><div class="smb-fill" id="smb-health" style="width:0%;background:#10b981"></div></div><span class="smb-val" id="smbv-health">0%</span></div>
+        <div class="smb-row"><span class="smb-label">Water</span><div class="smb-track"><div class="smb-fill" id="smb-water" style="width:0%;background:#06b6d4"></div></div><span class="smb-val" id="smbv-water">0%</span></div>
+      </div>
+    </section>
+
+    <!-- QUICK METRIC CARDS -->
+    <div class="quick-cards">
+      <div class="qcard" onclick="openPopup('tasks')">
+        <div class="qcard-icon-wrap">📋</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-tasks">0/0</div>
+          <div class="qcard-label">Tasks</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-tasks" cx="18" cy="18" r="14" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+      <div class="qcard" onclick="openPopup('physical')">
+        <div class="qcard-icon-wrap">🏋️</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-physical">0 min</div>
+          <div class="qcard-label">Exercise</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-physical" cx="18" cy="18" r="14" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+      <div class="qcard" onclick="openPopup('water')">
+        <div class="qcard-icon-wrap">💧</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-water">0 glasses</div>
+          <div class="qcard-label">Water Intake</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-water" cx="18" cy="18" r="14" fill="none" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+      <div class="qcard" onclick="openPopup('sleep')">
+        <div class="qcard-icon-wrap">😴</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-sleep">— hrs</div>
+          <div class="qcard-label">Sleep</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-sleep" cx="18" cy="18" r="14" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+      <div class="qcard" onclick="openPopup('mood')">
+        <div class="qcard-icon-wrap">😊</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-mood">—</div>
+          <div class="qcard-label">Mood & Energy</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-mood" cx="18" cy="18" r="14" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+      <div class="qcard" onclick="openPopup('screen')">
+        <div class="qcard-icon-wrap">📱</div>
+        <div class="qcard-info">
+          <div class="qcard-val" id="qc-screen">— hrs</div>
+          <div class="qcard-label">Screen Time</div>
+        </div>
+        <div class="qcard-progress-ring">
+          <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#f1f3f9" stroke-width="3"/><circle id="qcr-screen" cx="18" cy="18" r="14" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="88" transform="rotate(-90 18 18)"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI REPORT -->
+    <section class="card ai-card" id="aiReport" style="display:none">
+      <div class="ai-card-header">
+        <span class="ai-badge">✨ AI Report</span>
+        <button class="btn-refresh" onclick="runAI()">🔄 Refresh</button>
+      </div>
+      <div id="aiContent"></div>
+    </section>
+
+  </div>
+
+  <!-- ══ TAB: DASHBOARD ══ -->
+  <div id="tab-dashboard" class="tab-content">
+
+    <!-- Motivational Quote Banner -->
+    <div class="quote-banner" id="quoteBanner"></div>
+
+    <!-- Top Stats Row -->
+    <div class="dash-hero-row">
+      <div class="dash-hero-card dash-score-card">
+        <div class="dash-hero-label">Today's Score</div>
+        <div class="dash-hero-val" id="dash-score">—</div>
+        <div class="dash-hero-sub" id="dash-grade">—</div>
+      </div>
+      <div class="dash-hero-card dash-streak-card">
+        <div class="dash-hero-label">Current Streak</div>
+        <div class="dash-hero-val" id="dash-streak">—</div>
+        <div class="dash-hero-sub">days in a row</div>
+      </div>
+      <div class="dash-hero-card dash-avg-card">
+        <div class="dash-hero-label">7-Day Average</div>
+        <div class="dash-hero-val" id="dash-avg">—</div>
+        <div class="dash-hero-sub">out of 100</div>
+      </div>
+      <div class="dash-hero-card dash-best-card">
+        <div class="dash-hero-label">Best Score</div>
+        <div class="dash-hero-val" id="dash-best">—</div>
+        <div class="dash-hero-sub">all time</div>
+      </div>
+    </div>
+
+    <!-- Progress Rings Row -->
+    <div class="dash-rings-row">
+      <div class="dash-ring-card">
+        <svg viewBox="0 0 80 80" class="mini-ring-svg">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f3f9" stroke-width="7"/>
+          <circle id="ring-tasks" cx="40" cy="40" r="32" fill="none" stroke="#6366f1" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="dash-ring-label">Tasks</div>
+        <div class="dash-ring-val" id="ring-tasks-val">0%</div>
+      </div>
+      <div class="dash-ring-card">
+        <svg viewBox="0 0 80 80" class="mini-ring-svg">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f3f9" stroke-width="7"/>
+          <circle id="ring-water" cx="40" cy="40" r="32" fill="none" stroke="#06b6d4" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="dash-ring-label">Hydration</div>
+        <div class="dash-ring-val" id="ring-water-val">0%</div>
+      </div>
+      <div class="dash-ring-card">
+        <svg viewBox="0 0 80 80" class="mini-ring-svg">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f3f9" stroke-width="7"/>
+          <circle id="ring-sleep" cx="40" cy="40" r="32" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="dash-ring-label">Sleep</div>
+        <div class="dash-ring-val" id="ring-sleep-val">0%</div>
+      </div>
+      <div class="dash-ring-card">
+        <svg viewBox="0 0 80 80" class="mini-ring-svg">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f3f9" stroke-width="7"/>
+          <circle id="ring-exercise" cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="dash-ring-label">Exercise</div>
+        <div class="dash-ring-val" id="ring-exercise-val">0%</div>
+      </div>
+      <div class="dash-ring-card">
+        <svg viewBox="0 0 80 80" class="mini-ring-svg">
+          <circle cx="40" cy="40" r="32" fill="none" stroke="#f1f3f9" stroke-width="7"/>
+          <circle id="ring-mood" cx="40" cy="40" r="32" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"/>
+        </svg>
+        <div class="dash-ring-label">Mood</div>
+        <div class="dash-ring-val" id="ring-mood-val">—</div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="dash-charts-row">
+      <div class="card dash-chart-card">
+        <div class="card-title">📊 7-Day Score Trend</div>
+        <div class="bar-chart" id="barChart"></div>
+      </div>
+      <div class="card dash-chart-card">
+        <div class="card-title">📂 Category Breakdown</div>
+        <div id="catBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- Detailed Stats -->
+    <div class="card">
+      <div class="card-title">📈 Detailed Stats</div>
+      <div class="dash-stats" id="dashStats"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ TAB: COMPARE ══ -->
+  <div id="tab-history" class="tab-content">
+    <section class="card">
+      <div class="card-title">📅 Day Comparison</div>
+      <div class="compare-grid" id="compareGrid"></div>
+    </section>
+  </div>
+
+  <!-- ══ TAB: HABITS ══ -->
+  <div id="tab-habits" class="tab-content">
+    <div class="habits-layout">
+      <!-- Habit Tracker -->
+      <div class="habits-main">
+        <section class="card">
+          <div class="card-title">🔁 My Habits</div>
+          <div class="habit-form">
+            <input id="habitName" type="text" placeholder="New habit (e.g. Morning walk)" maxlength="60"/>
+            <select id="habitFreq">
+              <option value="daily">Daily</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekends">Weekends</option>
+            </select>
+            <button class="btn-add" onclick="addHabit()">+ Add</button>
+          </div>
+          <div id="habitList"></div>
+        </section>
+
+        <!-- Habit Stats -->
+        <section class="card">
+          <div class="card-title">📊 Habit Stats</div>
+          <div id="habitStats" class="habit-stats-grid"></div>
+        </section>
+      </div>
+
+      <!-- Community Habits Sidebar -->
+      <div class="habits-sidebar">
+        <section class="card">
+          <div class="card-title">🌍 Community Habits</div>
+          <p class="community-intro">Popular habits other DayScore users are tracking:</p>
+          <div id="communityHabits" class="community-habit-list"></div>
+        </section>
+
+        <!-- Habit Tips -->
+        <section class="card">
+          <div class="card-title">💡 Habit Tips</div>
+          <div id="habitTips" class="habit-tips-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: COMMUNITY ══ -->
+  <div id="tab-community" class="tab-content">
+
+    <!-- Community Hero -->
+    <div class="community-hero">
+      <div class="community-hero-text">
+        <div class="community-hero-title">👥 DayScore Community</div>
+        <div class="community-hero-sub">See how you compare with other productivity champions</div>
+      </div>
+      <div class="community-hero-count" id="communityCount"></div>
+    </div>
+
+    <div class="community-layout">
+
+      <!-- Leaderboard -->
+      <div class="community-main">
+        <section class="card">
+          <div class="card-title-row">
+            <div class="card-title">🏆 Leaderboard</div>
+            <div class="lb-filter">
+              <button class="lb-btn active" onclick="switchLeaderboard('today',this)">Today</button>
+              <button class="lb-btn" onclick="switchLeaderboard('week',this)">This Week</button>
+              <button class="lb-btn" onclick="switchLeaderboard('alltime',this)">All Time</button>
+            </div>
+          </div>
+          <div id="leaderboard"></div>
+        </section>
+
+        <!-- Community Feed -->
+        <section class="card">
+          <div class="card-title">📢 Community Feed</div>
+          <div id="communityFeed"></div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div class="community-sidebar">
+
+        <!-- Your Rank -->
+        <section class="card your-rank-card">
+          <div class="card-title">🎯 Your Rank</div>
+          <div id="yourRank"></div>
+        </section>
+
+        <!-- Top Habits -->
+        <section class="card">
+          <div class="card-title">🔥 Trending Habits</div>
+          <div id="trendingHabits"></div>
+        </section>
+
+        <!-- Share Score -->
+        <section class="card">
+          <div class="card-title">📤 Share Your Score</div>
+          <div class="share-section">
+            <div class="share-preview" id="sharePreview"></div>
+            <button class="btn-share" onclick="shareScore()">📋 Copy Score Card</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ════════════════════════════════════════════════════
+     POPUPS
+════════════════════════════════════════════════════ -->
+<div class="popup-overlay" id="popupOverlay" onclick="closePopup()"></div>
+
+<!-- ── TASKS POPUP — Smart Analytics ── -->
+<div class="popup popup-wide" id="popup-tasks">
+  <div class="popup-header popup-header-tasks">
+    <div class="popup-header-icon">📋</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Task Manager</div>
+      <div class="popup-subtitle">Smart tracking with time, priority & completion analytics</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- Task Stats Bar -->
+    <div class="task-stats-bar" id="taskStatsBar"></div>
+
+    <!-- Add Task Form -->
+    <div class="task-add-section">
+      <div class="popup-section-label">Add New Task</div>
+      <div class="task-form-smart">
+        <input id="taskName" type="text" placeholder="What are you working on?" maxlength="80"/>
+        <div class="task-form-row2">
+          <select id="taskCat">
+            <option value="work">💼 Work</option>
+            <option value="study">📚 Study</option>
+            <option value="health">🏃 Health</option>
+            <option value="personal">🏠 Personal</option>
+            <option value="creative">🎨 Creative</option>
+            <option value="social">👥 Social</option>
+          </select>
+          <select id="taskPri">
+            <option value="high">🔴 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+          <input id="taskDur" type="number" placeholder="Est. mins" min="1" max="480"/>
+          <button class="btn-add" onclick="addTask()">+ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Filter -->
+    <div class="task-filter-row">
+      <button class="task-filter-btn active" data-filter="all"    onclick="filterTasks('all',this)">All</button>
+      <button class="task-filter-btn"        data-filter="high"   onclick="filterTasks('high',this)">🔴 High</button>
+      <button class="task-filter-btn"        data-filter="medium" onclick="filterTasks('medium',this)">🟡 Medium</button>
+      <button class="task-filter-btn"        data-filter="low"    onclick="filterTasks('low',this)">🟢 Low</button>
+      <button class="task-filter-btn"        data-filter="done"   onclick="filterTasks('done',this)">✅ Done</button>
+      <button class="task-filter-btn"        data-filter="pending" onclick="filterTasks('pending',this)">⏳ Pending</button>
+    </div>
+
+    <!-- Task List -->
+    <div id="taskList" class="task-list"><div class="empty-state">📋 No tasks yet — add your first one above</div></div>
+
+    <!-- Focus Time Summary -->
+    <div class="task-focus-summary" id="taskFocusSummary"></div>
+  </div>
+</div>
+
+<!-- ── PHYSICAL ACTIVITY POPUP — Calorie & MET Calculator ── -->
+<div class="popup" id="popup-physical">
+  <div class="popup-header popup-header-physical">
+    <div class="popup-header-icon">🏋️</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Physical Activity</div>
+      <div class="popup-subtitle">Calorie burn & MET-based workout analysis</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- Calorie display -->
+    <div class="calorie-display" id="calorieDisplay">
+      <div class="cal-ring-wrap">
+        <svg viewBox="0 0 100 100" class="cal-ring-svg">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#fef3c7" stroke-width="8"/>
+          <circle id="calRing" cx="50" cy="50" r="42" fill="none" stroke="#f59e0b"
+            stroke-width="8" stroke-linecap="round" stroke-dasharray="264"
+            stroke-dashoffset="264" transform="rotate(-90 50 50)"/>
+        </svg>
+        <div class="cal-ring-center">
+          <div class="cal-val" id="calVal">0</div>
+          <div class="cal-unit">kcal</div>
+        </div>
+      </div>
+      <div class="cal-info">
+        <div class="cal-stat"><span class="cal-stat-val" id="calMet">—</span><span class="cal-stat-label">MET Value</span></div>
+        <div class="cal-stat"><span class="cal-stat-val" id="calDuration">0m</span><span class="cal-stat-label">Duration</span></div>
+        <div class="cal-stat"><span class="cal-stat-val" id="calIntensityLabel">—</span><span class="cal-stat-label">Intensity</span></div>
+      </div>
+    </div>
+
+    <!-- Body weight for calorie calc -->
+    <div class="phys-weight-row">
+      <span class="phys-weight-label">Your weight (for calorie calc):</span>
+      <input type="number" id="physBodyWeight" placeholder="kg" min="30" max="200"
+        class="phys-weight-input" oninput="updateCalories()"/>
+      <span class="phys-weight-unit">kg</span>
+    </div>
+
+    <!-- Exercise type grid -->
+    <div class="popup-section-label">Exercise Type</div>
+    <div class="exercise-grid" id="exerciseGrid">
+      <div class="ex-card" data-ex="running"  data-met="9.8"  onclick="toggleExercise(this)"><span>🏃</span><div>Running</div><div class="ex-pts">MET 9.8</div></div>
+      <div class="ex-card" data-ex="gym"      data-met="6.0"  onclick="toggleExercise(this)"><span>🏋️</span><div>Gym / Weights</div><div class="ex-pts">MET 6.0</div></div>
+      <div class="ex-card" data-ex="yoga"     data-met="3.0"  onclick="toggleExercise(this)"><span>🧘</span><div>Yoga</div><div class="ex-pts">MET 3.0</div></div>
+      <div class="ex-card" data-ex="cycling"  data-met="8.0"  onclick="toggleExercise(this)"><span>🚴</span><div>Cycling</div><div class="ex-pts">MET 8.0</div></div>
+      <div class="ex-card" data-ex="swimming" data-met="8.3"  onclick="toggleExercise(this)"><span>🏊</span><div>Swimming</div><div class="ex-pts">MET 8.3</div></div>
+      <div class="ex-card" data-ex="walking"  data-met="3.5"  onclick="toggleExercise(this)"><span>🚶</span><div>Walking</div><div class="ex-pts">MET 3.5</div></div>
+      <div class="ex-card" data-ex="sports"   data-met="7.0"  onclick="toggleExercise(this)"><span>⚽</span><div>Sports</div><div class="ex-pts">MET 7.0</div></div>
+      <div class="ex-card" data-ex="hiit"     data-met="12.0" onclick="toggleExercise(this)"><span>🔥</span><div>HIIT</div><div class="ex-pts">MET 12.0</div></div>
+      <div class="ex-card" data-ex="dance"    data-met="5.5"  onclick="toggleExercise(this)"><span>💃</span><div>Dance</div><div class="ex-pts">MET 5.5</div></div>
+    </div>
+
+    <div class="popup-two-col">
+      <div>
+        <div class="popup-section-label mt16">Duration</div>
+        <div class="stepper-row">
+          <div class="stepper">
+            <button onclick="stepMetric('physical',-5)">−</button>
+            <span id="val-physical">0</span>
+            <button onclick="stepMetric('physical',5)">+</button>
+          </div>
+          <span class="stepper-unit">minutes</span>
+        </div>
+      </div>
+      <div>
+        <div class="popup-section-label mt16">Intensity</div>
+        <div class="intensity-btns" id="intensityBtns">
+          <button class="int-btn" data-val="light"    data-mult="0.7"  onclick="setIntensity(this)">🟢 Light</button>
+          <button class="int-btn" data-val="moderate" data-mult="1.0"  onclick="setIntensity(this)">🟡 Moderate</button>
+          <button class="int-btn" data-val="intense"  data-mult="1.35" onclick="setIntensity(this)">🔴 Intense</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHO weekly goal progress -->
+    <div class="who-goal-bar" id="whoGoalBar"></div>
+
+    <div class="popup-score-preview" id="physicalScorePreview">
+      <span class="psp-icon">💪</span> Exercise score: <strong>0 / 20 pts</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ── SLEEP POPUP — Smart Duration Calculator ── -->
+<div class="popup" id="popup-sleep">
+  <div class="popup-header popup-header-sleep">
+    <div class="popup-header-icon">😴</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Sleep Tracker</div>
+      <div class="popup-subtitle">Auto-calculates duration from bedtime & wake time</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- Time pickers -->
+    <div class="sleep-time-inputs">
+      <div class="sleep-time-block">
+        <div class="sleep-time-label">🌙 Bedtime</div>
+        <input type="time" id="sleepBedtime" value="23:00" onchange="calcSleepDuration()"/>
+      </div>
+      <div class="sleep-time-arrow">→</div>
+      <div class="sleep-time-block">
+        <div class="sleep-time-label">☀️ Wake Time</div>
+        <input type="time" id="sleepWakeTime" value="07:00" onchange="calcSleepDuration()"/>
+      </div>
+    </div>
+
+    <!-- Calculated result + sleep cycles -->
+    <div class="sleep-calc-result" id="sleepCalcResult">
+      <div class="sleep-calc-main">
+        <div class="sleep-calc-hours" id="sleepCalcHours">8h 0m</div>
+        <div class="sleep-calc-label">Calculated Duration</div>
+      </div>
+      <div class="sleep-cycles-info" id="sleepCyclesInfo">
+        <div class="sc-val" id="sleepCyclesVal">5</div>
+        <div class="sc-label">Sleep Cycles<br/><span>(~90 min each)</span></div>
+      </div>
+    </div>
+
+    <!-- Sleep debt bar -->
+    <div class="sleep-debt-bar" id="sleepDebtBar"></div>
+
+    <!-- Arc gauge -->
+    <div class="sleep-arc-wrap">
+      <svg viewBox="0 0 200 110" class="sleep-arc-svg">
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#f3f4f6" stroke-width="12" stroke-linecap="round"/>
+        <path id="sleepArcFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#8b5cf6" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251"/>
+      </svg>
+      <div class="sleep-arc-val" id="sleepArcVal">0h</div>
+    </div>
+
+    <!-- Optimal wake times -->
+    <div class="sleep-optimal-times" id="sleepOptimalTimes"></div>
+
+    <!-- Sleep zones reference -->
+    <div class="sleep-zones">
+      <div class="sleep-zone sz-bad">😞 &lt;5h</div>
+      <div class="sleep-zone sz-ok">😐 5–6h</div>
+      <div class="sleep-zone sz-good">🙂 7h</div>
+      <div class="sleep-zone sz-great">🌟 8–9h</div>
+    </div>
+
+    <!-- Manual override -->
+    <div class="popup-section-label mt16">Manual Override</div>
+    <div class="stepper-row">
+      <div class="stepper">
+        <button onclick="stepSleep(-0.5)">−</button>
+        <span id="val-sleep">0</span>
+        <button onclick="stepSleep(0.5)">+</button>
+      </div>
+      <span class="stepper-unit">hours</span>
+    </div>
+
+    <div class="popup-section-label mt16">Sleep Quality</div>
+    <div class="intensity-btns" id="sleepQualityBtns">
+      <button class="int-btn" data-val="poor"  onclick="setSleepQuality(this)">😞 Poor</button>
+      <button class="int-btn" data-val="okay"  onclick="setSleepQuality(this)">😐 Okay</button>
+      <button class="int-btn" data-val="good"  onclick="setSleepQuality(this)">😄 Good</button>
+      <button class="int-btn" data-val="great" onclick="setSleepQuality(this)">🤩 Great</button>
+    </div>
+    <div class="water-insight" id="sleepInsight"></div>
+  </div>
+</div>
+
+<!-- ── WATER INTAKE POPUP — ml + body weight based goal ── -->
+<div class="popup" id="popup-water">
+  <div class="popup-header popup-header-water">
+    <div class="popup-header-icon">💧</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Water Intake</div>
+      <div class="popup-subtitle">Precise ml tracking with body-weight based goal</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- ml ring + stats -->
+    <div class="water-ml-display">
+      <div class="water-ml-ring-wrap">
+        <svg viewBox="0 0 120 120" class="water-ml-ring-svg">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#e0f2fe" stroke-width="10"/>
+          <circle id="waterMlRing" cx="60" cy="60" r="50" fill="none" stroke="#06b6d4"
+            stroke-width="10" stroke-linecap="round" stroke-dasharray="314"
+            stroke-dashoffset="314" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="water-ml-center">
+          <div class="water-ml-val" id="waterMlVal">0</div>
+          <div class="water-ml-unit">ml</div>
+        </div>
+      </div>
+      <div class="water-ml-info">
+        <div class="water-ml-goal"    id="waterMlGoal">Goal: 2000 ml</div>
+        <div class="water-ml-pct"     id="waterMlPct">0% of daily goal</div>
+        <div class="water-ml-glasses" id="waterMlGlasses">0 glasses</div>
+        <div class="water-ml-remain"  id="waterMlRemain"></div>
+      </div>
+    </div>
+
+    <!-- Body weight goal calculator -->
+    <div class="water-weight-calc">
+      <div class="wwc-label">💡 Calculate goal by body weight</div>
+      <div class="wwc-row">
+        <input type="number" id="bodyWeightInput" placeholder="Your weight (kg)" min="30" max="200" class="water-custom-input"/>
+        <button class="btn-water-add" onclick="calcWaterByWeight()">Calculate</button>
+      </div>
+      <div class="wwc-note">Recommended: 35 ml per kg of body weight</div>
+    </div>
+
+    <!-- Glass size selector -->
+    <div class="popup-section-label">Glass Size</div>
+    <div class="glass-size-grid">
+      <div class="glass-size-card" data-ml="150" onclick="selectGlassSize(this)">
+        <div class="gs-icon">🥃</div>
+        <div class="gs-name">Small</div>
+        <div class="gs-ml">150 ml</div>
+      </div>
+      <div class="glass-size-card active" data-ml="250" onclick="selectGlassSize(this)">
+        <div class="gs-icon">🥤</div>
+        <div class="gs-name">Medium</div>
+        <div class="gs-ml">250 ml</div>
+      </div>
+      <div class="glass-size-card" data-ml="350" onclick="selectGlassSize(this)">
+        <div class="gs-icon">🧃</div>
+        <div class="gs-name">Large</div>
+        <div class="gs-ml">350 ml</div>
+      </div>
+      <div class="glass-size-card" data-ml="500" onclick="selectGlassSize(this)">
+        <div class="gs-icon">🍶</div>
+        <div class="gs-name">Bottle</div>
+        <div class="gs-ml">500 ml</div>
+      </div>
+    </div>
+
+    <!-- Quick add -->
+    <div class="water-btns">
+      <button class="btn-water-add" onclick="addWaterMl(1)">+ 1 Glass</button>
+      <button class="btn-water-add" onclick="addWaterMl(2)">+ 2 Glasses</button>
+      <button class="btn-water-remove" onclick="addWaterMl(-1)">− 1 Glass</button>
+    </div>
+
+    <!-- Custom ml -->
+    <div class="popup-section-label mt16">Add Custom Amount</div>
+    <div class="water-custom-row">
+      <input type="number" id="customMlInput" placeholder="Enter ml (e.g. 330)" min="1" max="2000" class="water-custom-input"/>
+      <button class="btn-water-add" onclick="addCustomMl()">+ Add</button>
+    </div>
+
+    <!-- Hourly reminder guide -->
+    <div class="water-hourly-guide" id="waterHourlyGuide"></div>
+
+    <div class="water-insight" id="waterInsight"></div>
+  </div>
+</div>
+
+<!-- ── SCREEN TIME POPUP — Category breakdown + timer ── -->
+<div class="popup" id="popup-screen">
+  <div class="popup-header popup-header-screen">
+    <div class="popup-header-icon">📱</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Screen Time</div>
+      <div class="popup-subtitle">Track by category for meaningful insights</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- Total bar -->
+    <div class="screen-total-display" id="screenTotalDisplay"></div>
+
+    <!-- Category breakdown -->
+    <div class="popup-section-label">Time by category</div>
+    <div class="screen-categories" id="screenCategories">
+      <div class="screen-cat-row">
+        <div class="screen-cat-info">
+          <span class="screen-cat-icon">💼</span>
+          <span class="screen-cat-name">Work / Study</span>
+        </div>
+        <div class="screen-cat-controls">
+          <button onclick="stepScreenCat('work',-0.5)">−</button>
+          <span id="scat-work">0</span>h
+          <button onclick="stepScreenCat('work',0.5)">+</button>
+        </div>
+        <div class="screen-cat-bar-wrap"><div class="screen-cat-bar" id="scbar-work" style="background:#10b981"></div></div>
+      </div>
+      <div class="screen-cat-row">
+        <div class="screen-cat-info">
+          <span class="screen-cat-icon">📱</span>
+          <span class="screen-cat-name">Social Media</span>
+        </div>
+        <div class="screen-cat-controls">
+          <button onclick="stepScreenCat('social',-0.5)">−</button>
+          <span id="scat-social">0</span>h
+          <button onclick="stepScreenCat('social',0.5)">+</button>
+        </div>
+        <div class="screen-cat-bar-wrap"><div class="screen-cat-bar" id="scbar-social" style="background:#f59e0b"></div></div>
+      </div>
+      <div class="screen-cat-row">
+        <div class="screen-cat-info">
+          <span class="screen-cat-icon">🎮</span>
+          <span class="screen-cat-name">Entertainment</span>
+        </div>
+        <div class="screen-cat-controls">
+          <button onclick="stepScreenCat('entertainment',-0.5)">−</button>
+          <span id="scat-entertainment">0</span>h
+          <button onclick="stepScreenCat('entertainment',0.5)">+</button>
+        </div>
+        <div class="screen-cat-bar-wrap"><div class="screen-cat-bar" id="scbar-entertainment" style="background:#ef4444"></div></div>
+      </div>
+      <div class="screen-cat-row">
+        <div class="screen-cat-info">
+          <span class="screen-cat-icon">📰</span>
+          <span class="screen-cat-name">News / Reading</span>
+        </div>
+        <div class="screen-cat-controls">
+          <button onclick="stepScreenCat('reading',-0.5)">−</button>
+          <span id="scat-reading">0</span>h
+          <button onclick="stepScreenCat('reading',0.5)">+</button>
+        </div>
+        <div class="screen-cat-bar-wrap"><div class="screen-cat-bar" id="scbar-reading" style="background:#6366f1"></div></div>
+      </div>
+      <div class="screen-cat-row">
+        <div class="screen-cat-info">
+          <span class="screen-cat-icon">💬</span>
+          <span class="screen-cat-name">Messaging</span>
+        </div>
+        <div class="screen-cat-controls">
+          <button onclick="stepScreenCat('messaging',-0.5)">−</button>
+          <span id="scat-messaging">0</span>h
+          <button onclick="stepScreenCat('messaging',0.5)">+</button>
+        </div>
+        <div class="screen-cat-bar-wrap"><div class="screen-cat-bar" id="scbar-messaging" style="background:#8b5cf6"></div></div>
+      </div>
+    </div>
+
+    <div class="water-insight" id="screenInsight"></div>
+  </div>
+</div>
+
+<!-- ── MOOD POPUP — Multi-factor composite detection ── -->
+<div class="popup" id="popup-mood">
+  <div class="popup-header popup-header-mood">
+    <div class="popup-header-icon">😊</div>
+    <div class="popup-header-text">
+      <div class="popup-title">Mood & Energy</div>
+      <div class="popup-subtitle">Multi-factor mood detection for accurate insights</div>
+    </div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body">
+
+    <!-- Composite mood score display -->
+    <div class="mood-composite-display" id="moodCompositeDisplay">
+      <div class="mcd-score" id="mcdScore">—</div>
+      <div class="mcd-label" id="mcdLabel">Rate all factors below</div>
+      <div class="mcd-emoji" id="mcdEmoji">🤔</div>
+    </div>
+
+    <!-- 4 mood factors -->
+    <div class="mood-factors">
+
+      <div class="mood-factor-row">
+        <div class="mf-label">⚡ Energy</div>
+        <div class="mf-scale" id="mf-energy">
+          <button class="mf-btn" data-val="1" onclick="setMoodFactor('energy',1,this)">Very Low</button>
+          <button class="mf-btn" data-val="2" onclick="setMoodFactor('energy',2,this)">Low</button>
+          <button class="mf-btn" data-val="3" onclick="setMoodFactor('energy',3,this)">Medium</button>
+          <button class="mf-btn" data-val="4" onclick="setMoodFactor('energy',4,this)">High</button>
+          <button class="mf-btn" data-val="5" onclick="setMoodFactor('energy',5,this)">Peak</button>
+        </div>
+      </div>
+
+      <div class="mood-factor-row">
+        <div class="mf-label">🧘 Stress</div>
+        <div class="mf-scale" id="mf-stress">
+          <button class="mf-btn" data-val="5" onclick="setMoodFactor('stress',5,this)">None</button>
+          <button class="mf-btn" data-val="4" onclick="setMoodFactor('stress',4,this)">Low</button>
+          <button class="mf-btn" data-val="3" onclick="setMoodFactor('stress',3,this)">Medium</button>
+          <button class="mf-btn" data-val="2" onclick="setMoodFactor('stress',2,this)">High</button>
+          <button class="mf-btn" data-val="1" onclick="setMoodFactor('stress',1,this)">Very High</button>
+        </div>
+      </div>
+
+      <div class="mood-factor-row">
+        <div class="mf-label">🎯 Focus</div>
+        <div class="mf-scale" id="mf-focus">
+          <button class="mf-btn" data-val="1" onclick="setMoodFactor('focus',1,this)">Scattered</button>
+          <button class="mf-btn" data-val="2" onclick="setMoodFactor('focus',2,this)">Distracted</button>
+          <button class="mf-btn" data-val="3" onclick="setMoodFactor('focus',3,this)">Okay</button>
+          <button class="mf-btn" data-val="4" onclick="setMoodFactor('focus',4,this)">Focused</button>
+          <button class="mf-btn" data-val="5" onclick="setMoodFactor('focus',5,this)">In Flow</button>
+        </div>
+      </div>
+
+      <div class="mood-factor-row">
+        <div class="mf-label">😊 Emotion</div>
+        <div class="mf-scale" id="mf-emotion">
+          <button class="mf-btn" data-val="1" onclick="setMoodFactor('emotion',1,this)">😞 Sad</button>
+          <button class="mf-btn" data-val="2" onclick="setMoodFactor('emotion',2,this)">😐 Meh</button>
+          <button class="mf-btn" data-val="3" onclick="setMoodFactor('emotion',3,this)">🙂 Okay</button>
+          <button class="mf-btn" data-val="4" onclick="setMoodFactor('emotion',4,this)">😄 Happy</button>
+          <button class="mf-btn" data-val="5" onclick="setMoodFactor('emotion',5,this)">🤩 Great</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Overall mood (legacy + composite) -->
+    <div class="popup-section-label mt16">Overall Mood</div>
+    <div class="mood-big-picker" id="moodBigPicker">
+      <div class="mood-opt" data-val="1" onclick="pickMood(1)"><span>😞</span><div>Terrible</div></div>
+      <div class="mood-opt" data-val="2" onclick="pickMood(2)"><span>😐</span><div>Bad</div></div>
+      <div class="mood-opt" data-val="3" onclick="pickMood(3)"><span>🙂</span><div>Okay</div></div>
+      <div class="mood-opt" data-val="4" onclick="pickMood(4)"><span>😄</span><div>Good</div></div>
+      <div class="mood-opt" data-val="5" onclick="pickMood(5)"><span>🤩</span><div>Amazing</div></div>
+    </div>
+
+    <div class="popup-section-label mt16">Energy Level: <span id="energyLabel" style="color:var(--accent);font-weight:800">5/10</span></div>
+    <div class="energy-slider-wrap">
+      <span class="energy-low">🪫</span>
+      <input type="range" id="val-energy" min="1" max="10" value="5" oninput="updateEnergyLabel();saveMetrics()"/>
+      <span class="energy-high">⚡</span>
+    </div>
+
+    <div class="popup-two-col mt16">
+      <div>
+        <div class="popup-section-label">Study / Work Hours</div>
+        <div class="stepper-row">
+          <div class="stepper">
+            <button onclick="stepStudy(-0.5)">−</button>
+            <span id="val-studyhours">0</span>
+            <button onclick="stepStudy(0.5)">+</button>
+          </div>
+          <span class="stepper-unit">hrs</span>
+        </div>
+      </div>
+      <div>
+        <div class="popup-section-label">Breaks Taken</div>
+        <div class="stepper-row">
+          <div class="stepper">
+            <button onclick="stepMetric('breaks',-1)">−</button>
+            <span id="val-breaks">0</span>
+            <button onclick="stepMetric('breaks',1)">+</button>
+          </div>
+          <span class="stepper-unit">breaks</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="popup-section-label mt16">Distractions Today</div>
+    <div class="distraction-tags" id="distractionTags">
+      <span class="dtag" data-val="social_media"    onclick="toggleDistraction(this)">📱 Social Media</span>
+      <span class="dtag" data-val="idle_time"       onclick="toggleDistraction(this)">💤 Idle Time</span>
+      <span class="dtag" data-val="notifications"   onclick="toggleDistraction(this)">🔔 Notifications</span>
+      <span class="dtag" data-val="multitasking"    onclick="toggleDistraction(this)">🔀 Multitasking</span>
+      <span class="dtag" data-val="procrastination" onclick="toggleDistraction(this)">⏳ Procrastination</span>
+    </div>
+  </div>
+</div>
+
+<div class="popup popup-wide" id="popup-insights">
+  <div class="popup-header">
+    <div class="popup-title">🧠 AI Insights & Counseling</div>
+    <button class="popup-close" onclick="closePopup()">✕</button>
+  </div>
+  <div class="popup-body" id="insightPanelContent"></div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     CHATBOT
+════════════════════════════════════════════════════ -->
+<button class="chatbot-fab" onclick="toggleChat()" id="chatFab" title="Ask DayBot">
+  <span id="chatFabIcon">💬</span>
+</button>
+
+<div class="chatbot-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-name">DayBot</div>
+        <div class="chat-status">AI Productivity Assistant</div>
+      </div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      <div class="chat-bubble">Hi! I'm DayBot 👋 I can help with productivity tips, daily life questions, health advice, and more. What's on your mind?</div>
+    </div>
+  </div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button onclick="sendSuggestion(this)">How to stay focused?</button>
+    <button onclick="sendSuggestion(this)">Best morning routine?</button>
+    <button onclick="sendSuggestion(this)">How much water daily?</button>
+    <button onclick="sendSuggestion(this)">Tips to sleep better?</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script type="module" src="firebase-config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
